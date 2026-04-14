@@ -1,0 +1,5 @@
+name: 'digitalia_muni_form_validation'
+type: module
+description: 'Custom node form validations'
+package: custom
+core_version_requirement: ^10 || ^11
