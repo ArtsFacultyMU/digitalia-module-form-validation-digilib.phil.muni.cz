@@ -1,6 +1,29 @@
 <?php
 
+use Drupal\Core\Entity\EntityFormInterface;
+
 /**
  * @file
  * Primary module hooks for digitalia_muni_form_validation module.
  */
+
+function digitalia_muni_form_validation_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id) {
+    $form_object = $form_state->getFormObject();
+    if ($form_object instanceof EntityFormInterface) {
+        $entity = $form_object->getEntity();
+        if ($entity instanceof \Drupal\node\NodeInterface) {
+            $form['#validate'][] = 'digitalia_muni_form_validation_node_form_validate';
+        }
+    }
+}
+
+function digitalia_muni_form_validation_node_form_validate($form, \Drupal\Core\Form\FormStateInterface $form_state) {
+    $node = $form_state->getFormObject()->getEntity();
+    if ($node->hasField('field_doi')) {
+        $values = $form_state->getValue('field_doi');
+        $doi = $values[0]['value'] ?? '';
+        if ($doi !== trim($doi)) {
+            $form_state->setErrorByName('field_doi', t('The DOI cannot start or end with whitespace.'));
+        }
+    }
+}
